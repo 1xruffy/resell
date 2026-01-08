@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Resell Planet — Revenue</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --bg:#0b0b0d;
+  --panel:#141417;
+  --panel-soft:#1c1c21;
+  --border:#26262c;
+
+  --text:#f1f1f1;
+  --muted:#9a9aa3;
+  --green:#4ade80;
+  --red:#f87171;
+  --accent:#ffffff;
+
+  --radius:14px;
+}
+
+*{
+  box-sizing:border-box;
+  font-family:Inter,system-ui,-apple-system,sans-serif;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+  justify-content:center;
+  padding:40px;
+}
+
+/* APP */
+.app{
+  width:1200px;
+}
+
+/* HEADER */
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:32px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.logo{
+  width:40px;
+  height:40px;
+  border-radius:10px;
+  background:#fff;
+}
+.brand h1{
+  margin:0;
+  font-size:20px;
+  font-weight:700;
+}
+.brand span{
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+}
+
+/* GRID */
+.top{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:24px;
+}
+
+/* CARD */
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:24px;
+}
+
+/* METRIC */
+.metric small{
+  color:var(--muted);
+  font-size:13px;
+}
+.metric strong{
+  display:block;
+  margin-top:8px;
+  font-size:40px;
+  font-weight:700;
+}
+
+/* CONTROLS */
+.controls{
+  display:flex;
+  gap:12px;
+  margin-top:20px;
+}
+.controls button{
+  flex:1;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:var(--panel-soft);
+  color:var(--text);
+  font-weight:600;
+  cursor:pointer;
+}
+.controls button:hover{
+  background:#222228;
+}
+
+/* HISTORY */
+.history h3{
+  margin:0 0 12px;
+  font-size:14px;
+}
+.log{
+  max-height:240px;
+  overflow:auto;
+  border:1px solid var(--border);
+  border-radius:10px;
+}
+.log div{
+  display:flex;
+  justify-content:space-between;
+  padding:12px 14px;
+  font-size:13px;
+  border-bottom:1px solid var(--border);
+}
+.log div:last-child{border-bottom:none}
+.log .add{color:var(--green)}
+.log .sub{color:var(--red)}
+
+/* GRAPH */
+.graph{
+  margin-top:24px;
+  padding:20px;
+  background:var(--panel);
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+}
+svg{width:100%;height:180px}
+.line{
+  stroke:#fff;
+  stroke-width:3;
+  fill:none;
+}
+.area{
+  fill:#fff;
+  opacity:.05;
+}
+
+/* TABLE */
+.table{
+  margin-top:28px;
+  background:var(--panel);
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  overflow:hidden;
+}
+.row{
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr 1fr;
+  padding:14px 18px;
+  font-size:13px;
+  border-bottom:1px solid var(--border);
+}
+.row.header{
+  color:var(--muted);
+  font-size:11px;
+  text-transform:uppercase;
+}
+.amount{
+  font-weight:600;
+}
+
+/* MODAL */
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.6);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:0;
+  pointer-events:none;
+}
+.modal.show{
+  opacity:1;
+  pointer-events:auto;
+}
+.modal-box{
+  width:420px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:24px;
+}
+.close{
+  margin-top:20px;
+  padding:10px;
+  border-radius:8px;
+  background:#fff;
+  color:#000;
+  text-align:center;
+  font-weight:600;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <div class="header">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1>Resell Planet</h1>
+        <span>Revenue Dashboard</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="top">
+    <div class="card metric">
+      <small>Total Revenue</small>
+      <strong id="total">$0.00</strong>
+      <div class="controls">
+        <button onclick="add()">Add</button>
+        <button onclick="sub()">Subtract</button>
+      </div>
+    </div>
+
+    <div class="card history">
+      <h3>History</h3>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <div class="graph">
+    <svg viewBox="0 0 1000 200" preserveAspectRatio="none">
+      <path class="area" d="M0 150 L200 120 L400 140 L600 90 L800 110 L1000 100 L1000 200 L0 200 Z"/>
+      <path class="line" d="M0 150 L200 120 L400 140 L600 90 L800 110 L1000 100"/>
+    </svg>
+  </div>
+
+  <div class="table">
+    <div class="row header">
+      <div>Order</div><div>Date</div><div>Status</div><div>Amount</div>
+    </div>
+    <div class="row">
+      <div onclick="openModal()" style="cursor:pointer;text-decoration:underline">#3921</div>
+      <div>Today</div>
+      <div>Paid</div>
+      <div class="amount">$120.00</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="modal" id="modal" onclick="closeModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h3>Order #3921</h3>
+    <p style="color:var(--muted)">Premium Hoodie — Paid</p>
+    <div class="close" onclick="closeModal()">Close</div>
+  </div>
+</div>
+
+<script>
+let total = +localStorage.getItem('total') || 0;
+let history = JSON.parse(localStorage.getItem('history') || '[]');
+
+const totalEl = document.getElementById('total');
+const logEl = document.getElementById('log');
+
+function money(n){
+  return '$'+n.toLocaleString(undefined,{minimumFractionDigits:2});
+}
+
+function save(){
+  localStorage.setItem('total', total);
+  localStorage.setItem('history', JSON.stringify(history));
+}
+
+function render(){
+  totalEl.textContent = money(total);
+  logEl.innerHTML='';
+  history.forEach(h=>{
+    const d=document.createElement('div');
+    d.className=h.type;
+    d.innerHTML=`<span>${h.type==='add'?'Added':'Subtracted'} ${money(h.amount)}</span><span>${money(h.total)}</span>`;
+    logEl.appendChild(d);
+  });
+}
+
+function add(){
+  const v=parseFloat(prompt('Amount to add'));
+  if(v>0){
+    total+=v;
+    history.unshift({type:'add',amount:v,total});
+    save();render();
+  }
+}
+function sub(){
+  const v=parseFloat(prompt('Amount to subtract'));
+  if(v>0){
+    total=Math.max(0,total-v);
+    history.unshift({type:'sub',amount:v,total});
+    save();render();
+  }
+}
+
+function openModal(){document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+
+render();
+</script>
+
+</body>
+</html>
